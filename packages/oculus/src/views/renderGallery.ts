@@ -181,13 +181,13 @@ function attachRemoteLoadErrorHandler(tile: HTMLElement, item: GalleryItem): voi
 	media.addEventListener(
 		"error",
 		() => {
-			const block = tile.closest(".mg-block");
+			const block = tile.closest(".mg-block, .mg-inline");
 			if (!block) return;
 
 			let panel = block.querySelector(".mg-gallery-warnings");
 			if (!panel) {
 				panel = block.createDiv({ cls: "mg-gallery-warnings" });
-				const host = block.querySelector(".mg-gallery-host");
+				const host = block.querySelector(".mg-gallery-host, .mg-inline-host");
 				if (host) block.insertBefore(panel, host);
 			}
 

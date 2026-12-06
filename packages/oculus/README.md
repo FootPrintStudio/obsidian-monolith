@@ -2,7 +2,7 @@
 
 FootPrintStudio plugin for [Obsidian](https://obsidian.md): galleries for local, searched, and remote media, plus a lightbox for ordinary note images.
 
-Plugin **id** is `oculus`. Fence language is **`oculus`**.
+Plugin **id** is `oculus`. Fence language is **`oculus`**. Inline function is `` `oculus {TYPE:source}` ``.
 
 ```oculus
 VIEW: grid
@@ -14,17 +14,25 @@ SEARCH: Media/Art/ | Renaissance, Sculpture
 XIEWER: tag:hero kind:image
 ```
 
+Inline (Reading view) — one source, thumbnail + lightbox:
+
+```markdown
+Cover: `oculus {LOCAL:Photos/cover.png}`
+Random from folder: `oculus {LOCAL:Photos/}`
+```
+
 A folder path ending in `/` is recursive. Without the slash, only that folder is scanned. `SEARCH` queries are comma-separated, case-insensitive, and all queries must match the filename without its extension. `XIEWER:` forwards CollectionXiewer search syntax to the running app’s local API. Full syntax is in **Settings → Guide** (or [docs/GUIDE.md](docs/GUIDE.md)).
 
 ## Features
 
 - **Local media** — files, one-level folders, or recursive scans (`LOCAL: Photos/`)
+- **Inline function** — `` `oculus {LOCAL:path}` `` (also `SEARCH`, `URL`, `XIEWER`); folders re-pick a random image on each note reload
 - **Title search** — folder media whose filenames contain every comma-separated query
 - **CollectionXiewer** — `XIEWER:` queries via authenticated loopback API (app must be running; token from `local-api.json`; auto re-read + retry on 401 after Xiewer restart)
 - **LIMIT / SORT** — cap LOCAL folders / SEARCH / XIEWER (and the merged gallery); reorder the gallery
 - **Remote media** — images, direct video URLs, and hosted platforms (YouTube, Vimeo, …)
 - **Views** — `grid`, `thumbnails`, `carousel`, `masonry-h`, `masonry-v`
-- **Lightbox** — gallery tiles, plus wiki embeds and markdown images in notes
+- **Lightbox** — gallery tiles, inline thumbs, plus wiki embeds and markdown images in notes
 - **Copy media name** — drag a gallery tile, or use **Copy name** in the lightbox, to paste a file name into properties (e.g. Bases covers)
 - **Media Extended** — desktop video / hosted URL playback when that plugin is installed
 - **Authoring** — install **Augur** for the gallery builder, vault path picker, and syntax suggestions
@@ -55,6 +63,7 @@ Enable **Oculus** under Community plugins and reload Obsidian.
 | Piece | Rule |
 |-------|------|
 | Fence | `oculus` |
+| Inline | `` `oculus {LOCAL:Photos/cover.png}` `` — single source; folder → random image on reload |
 | Recursive folder | Path **ends with `/`** |
 | One-level folder | Path does **not** end with `/` |
 | Caption | `LOCAL: Photos/shot.png \| Optional caption` |

@@ -1,8 +1,8 @@
 # Oculus — Guide
 
-Complete reference for **Oculus** gallery blocks as implemented in v2.1.0.
+Complete reference for **Oculus** gallery blocks and the inline function as implemented in v2.2.0.
 
-Use an **`oculus`** fenced code block. Open notes in **Reading view** to see the gallery. Install **Augur** for the gallery builder, vault path picker, and as-you-type suggestions.
+Use an **`oculus`** fenced code block for galleries. Use inline code `` `oculus {TYPE:source}` `` for a single thumb. Open notes in **Reading view** to see results. Install **Augur** for the gallery builder, vault path picker, and as-you-type suggestions.
 
 ```oculus
 VIEW: grid | repeat(auto-fill, minmax(160px, 1fr))
@@ -15,7 +15,36 @@ SEARCH: Media/Art/ | Renaissance, Sculpture
 XIEWER: tag:hero kind:image
 ```
 
+```markdown
+Hero: `oculus {LOCAL:Photos/cover.png}`
+Mood: `oculus {LOCAL:Photos/}`
+```
+
 See **Settings → README** for install, BRAT, and credits.
+
+---
+
+## Inline function
+
+Reading view only. Place **`oculus {TYPE:source}`** in inline code (one source):
+
+| Form | Result |
+|------|--------|
+| `` `oculus {LOCAL:Photos/cover.png}` `` | That image (thumbnail; click opens lightbox) |
+| `` `oculus {LOCAL:Photos}` `` | Random image from that folder (non-recursive) on each note reload |
+| `` `oculus {LOCAL:Photos/}` `` | Random image from that folder **recursively** on each note reload |
+| `` `oculus {SEARCH:Media/Art/ \| portrait}` `` | Random match from the SEARCH pool |
+| `` `oculus {URL:https://example.com/shot.jpg}` `` | That remote image (needs **Allow remote media**) |
+| `` `oculus {XIEWER:tag:hero kind:image}` `` | Random CollectionXiewer hit for the query |
+
+Rules:
+
+- Same source kinds and path semantics as the codeblock (`LOCAL` trailing `/`, `SEARCH` queries after `|`, `URL` http(s), opaque `XIEWER` query).
+- Exactly one `TYPE:source` inside the braces — no VIEW / FILTER / LIMIT / SORT.
+- Inline resolves with **images** filter so folder / SEARCH / XIEWER pools pick still images.
+- Renders like a gallery thumbnail (square cover). Click opens the Oculus lightbox for that item.
+- Drag the thumb to copy the media name (same as gallery tiles).
+- Parse / resolve problems show a compact inline error or warning instead of the thumb.
 
 ---
 
@@ -244,13 +273,13 @@ FILTER applies to LOCAL folder scans, SEARCH sources, URL entries, and XIEWER re
 
 ## Lightbox
 
-### Gallery tiles
+### Gallery tiles and inline thumbs
 
-Click a tile to open the lightbox (prev/next, arrow keys, Escape, image zoom). Use **Copy name** in the toolbar to put the media file name on the clipboard (handy for Bases cover properties). Hosted videos always open in Media Extended when available. Local and direct URL videos follow **Use Media Extended for videos**.
+Click a tile (or an inline `` `oculus {…}` `` thumb) to open the lightbox (prev/next, arrow keys, Escape, image zoom). Use **Copy name** in the toolbar to put the media file name on the clipboard (handy for Bases cover properties). Hosted videos always open in Media Extended when available. Local and direct URL videos follow **Use Media Extended for videos**.
 
 Images open at a contain-fit size (lighter decode). Zoom past ~1× swaps the layout to the native pixel size so detail stays sharp while pan/zoom remain continuous; **Reset** returns to fit.
 
-Drag any gallery tile onto a property field or editor to paste the media item's name (including extension when present). Click still opens the lightbox; a drag does not.
+Drag any gallery tile or inline thumb onto a property field or editor to paste the media item's name (including extension when present). Click still opens the lightbox; a drag does not.
 
 ### Note images
 
@@ -260,7 +289,7 @@ With **Lightbox note images** on (default), clicks on ordinary note images use t
 - Markdown images: `![](photo.png)` / `![alt](https://…)`
 - Prev/next walks other images in the same note view
 - Ctrl/Cmd, Alt, or Shift+click keeps Obsidian’s default viewer
-- Images inside an `oculus` gallery still use gallery tiles
+- Images inside an `oculus` gallery or inline thumb still use gallery tiles
 
 ---
 
@@ -304,4 +333,4 @@ Hosted platform URLs (YouTube, Vimeo, Bilibili, Coursera) always require Media E
 
 - Parse problems (duplicate VIEW, retired `OPTIONS:` / `MEDIA:` headers, bad URL scheme) show a red panel on the block.
 - Missing folders, empty scans, and blocked remote URLs show yellow warnings; the gallery still renders whatever resolved.
-- Open galleries refresh about 750 ms after vault create/delete/rename/modify of image or video files.
+- Open galleries and inline thumbs refresh about 750 ms after vault create/delete/rename/modify of image or video files. Folder / SEARCH / XIEWER inlines re-roll their random pick on that refresh and on note reload.
