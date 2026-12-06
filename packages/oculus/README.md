@@ -21,7 +21,7 @@ A folder path ending in `/` is recursive. Without the slash, only that folder is
 - **Local media** — files, one-level folders, or recursive scans (`LOCAL: Photos/`)
 - **Title search** — folder media whose filenames contain every comma-separated query
 - **CollectionXiewer** — `XIEWER:` queries via authenticated loopback API (app must be running; token from `local-api.json`; auto re-read + retry on 401 after Xiewer restart)
-- **LIMIT / SORT** — cap SEARCH/XIEWER results; reorder the merged gallery
+- **LIMIT / SORT** — cap LOCAL folders / SEARCH / XIEWER (and the merged gallery); reorder the gallery
 - **Remote media** — images, direct video URLs, and hosted platforms (YouTube, Vimeo, …)
 - **Views** — `grid`, `thumbnails`, `carousel`, `masonry-h`, `masonry-v`
 - **Lightbox** — gallery tiles, plus wiki embeds and markdown images in notes
@@ -60,7 +60,7 @@ Enable **Oculus** under Community plugins and reload Obsidian.
 | Caption | `LOCAL: Photos/shot.png \| Optional caption` |
 | Title search | `SEARCH: Photos/ \| portrait, night`; every query must match |
 | CollectionXiewer | `XIEWER: tag:hero kind:image` (app running on loopback API) |
-| Limit | `LIMIT: 24` — caps each SEARCH and XIEWER source |
+| Limit | `LIMIT: 24` — caps LOCAL folders / SEARCH / XIEWER, then the merged gallery (`MAX` / `TAKE` aliases) |
 | Sort | `SORT: name ASC` / `date DSC` / `random` — whole gallery |
 | Multiple sources | `LOCAL:` / `URL:` / `SEARCH:` / `XIEWER:` with indented lines below |
 

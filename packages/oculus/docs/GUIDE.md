@@ -25,7 +25,7 @@ See **Settings → README** for install, BRAT, and credits.
 |------|------|
 | Fence | `oculus` |
 | VIEW / FILTER | Optional; one value each. Defaults come from Settings |
-| LIMIT | Optional; caps each SEARCH and XIEWER source |
+| LIMIT | Optional; caps LOCAL folders / SEARCH / XIEWER, then the merged gallery |
 | SORT | Optional; reorders the whole merged gallery |
 | Captions | Pipe delimiter: `path \| caption` |
 | Comments | Lines starting with `#` are ignored |
@@ -91,7 +91,7 @@ SEARCH:
 
 FILTER applies before title matching, so a SEARCH source only includes the selected media kinds.
 
-When **LIMIT** is set, each SEARCH source is capped after matching (before merge with other sources).
+When **LIMIT** is set, each SEARCH source is capped after matching (before merge with other sources). The merged gallery is capped again after SORT.
 
 ---
 
@@ -114,7 +114,7 @@ XIEWER:
 - **One Xiewer process:** The token file is global (`~/.config/CollectionXiewer/local-api.json`). Multiple Obsidian vaults may share one running CollectionXiewer. A second Xiewer instance / alternate bind is unsupported unless you point **CollectionXiewer API URL** at that bind and that process owns the matching token file.
 - Search results use loopback `url` values (`/file/:id`); absolute filesystem paths are not used.
 - FILTER applies by media kind (`motion` counts as image).
-- LIMIT caps each XIEWER source’s results.
+- LIMIT caps each XIEWER source’s results (and the merged gallery after SORT).
 - Override the API base URL in **Settings → CollectionXiewer API URL** (settings override wins over `host`/`port` in the token file).
 
 ---
@@ -127,7 +127,12 @@ Optional. Positive integer. At most one per block.
 LIMIT: 24
 ```
 
-Applies only to **SEARCH** and **XIEWER** sources (each source is capped independently). LOCAL and URL are not limited by this key.
+Caps expandable sources and the final gallery:
+
+- Each **LOCAL** folder scan, **SEARCH** source, and **XIEWER** source is capped independently before merge.
+- After **SORT**, the merged gallery is truncated to at most LIMIT items (so the block never shows more than LIMIT).
+- Explicit single-file `LOCAL:` and `URL:` rows count toward the merged cap; they are not truncated on their own before merge.
+- Synonyms: `MAX:` and `TAKE:` are accepted as aliases of `LIMIT:`. Keys are case-insensitive.
 
 ---
 

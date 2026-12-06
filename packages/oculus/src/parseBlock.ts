@@ -289,16 +289,21 @@ function parseXiewerLine(rest: string, line: number, errors: ParseError[]): Xiew
 	return { kind: "xiewer", query, line };
 }
 
+/** Keys accepted as LIMIT (documented surface + common synonyms). */
+const LIMIT_KEYS = new Set(["LIMIT", "MAX", "TAKE"]);
+
 function parseLimitValue(value: string, line: number, errors: ParseError[]): number | null {
 	const trimmed = value.trim();
-	if (!/^\d+$/.test(trimmed)) {
+	// Allow optional leading + and surrounding whitespace already trimmed.
+	const normalized = trimmed.startsWith("+") ? trimmed.slice(1).trim() : trimmed;
+	if (!/^\d+$/.test(normalized)) {
 		errors.push({
 			line,
 			message: `LIMIT must be a positive integer (got "${value}").`,
 		});
 		return null;
 	}
-	const n = Number.parseInt(trimmed, 10);
+	const n = Number.parseInt(normalized, 10);
 	if (n <= 0) {
 		errors.push({ line, message: "LIMIT must be a positive integer." });
 		return null;
@@ -449,7 +454,7 @@ export function parseMediaGalleryBlock(
 			continue;
 		}
 
-		if (key === "LIMIT") {
+		if (LIMIT_KEYS.has(key)) {
 			const parsed = parseLimitValue(value, lineNum, errors);
 			if (parsed != null) {
 				if (sawLimit) errors.push({ line: lineNum, message: "Duplicate LIMIT option." });

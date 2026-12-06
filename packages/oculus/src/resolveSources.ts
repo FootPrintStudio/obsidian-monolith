@@ -1,5 +1,5 @@
 import { App, Platform, TFile, TFolder } from "obsidian";
-import { applyGallerySort } from "./gallerySort";
+import { applyGalleryLimit, applyGallerySort } from "./gallerySort";
 import { isMediaExtendedAvailable } from "./mediaExtended";
 import { mediaTitleMatchesQueries } from "./searchQuery";
 import type {
@@ -231,6 +231,7 @@ export async function resolveGalleryItems(
 			const session = result.session;
 			let matched = 0;
 			for (const hit of result.items) {
+				if (block.limit != null && matched >= block.limit) break;
 				if (!xiewerKindAllows(hit.kind, block.filter)) continue;
 				if (!hit.url) continue;
 				matched += 1;
@@ -273,8 +274,10 @@ export async function resolveGalleryItems(
 				continue;
 			}
 
-			let files = scanFolder(app, folder.path, entry.recursive, block.filter, entry.queries);
-			if (block.limit != null) files = files.slice(0, block.limit);
+			const files = applyGalleryLimit(
+				scanFolder(app, folder.path, entry.recursive, block.filter, entry.queries),
+				block.limit,
+			);
 			if (files.length === 0) {
 				warnings.push({
 					line: entry.line,
@@ -309,7 +312,10 @@ export async function resolveGalleryItems(
 				});
 				continue;
 			}
-			const files = scanFolder(app, folderPath, entry.recursive, block.filter);
+			const files = applyGalleryLimit(
+				scanFolder(app, folderPath, entry.recursive, block.filter),
+				block.limit,
+			);
 			if (files.length === 0) {
 				warnings.push({
 					line: entry.line,
@@ -326,5 +332,6 @@ export async function resolveGalleryItems(
 	}
 
 	applyGallerySort(items, block.sort);
+	applyGalleryLimit(items, block.limit);
 	return { items, warnings };
 }

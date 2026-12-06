@@ -156,7 +156,18 @@ export const GRIMOIRE_STYLES = [
 	"wikilink",
 ];
 
-export const OCULUS_KEYS = ["VIEW:", "FILTER:", "LIMIT:", "SORT:", "LOCAL:", "URL:", "SEARCH:", "XIEWER:"];
+export const OCULUS_KEYS = [
+	"VIEW:",
+	"FILTER:",
+	"LIMIT:",
+	"MAX:",
+	"TAKE:",
+	"SORT:",
+	"LOCAL:",
+	"URL:",
+	"SEARCH:",
+	"XIEWER:",
+];
 export const OCULUS_VIEWS = ["grid", "thumbnails", "carousel", "masonry-h", "masonry-v"];
 export const OCULUS_FILTERS = ["all", "images", "video"];
 export const OCULUS_SORTS = ["name ASC", "name DSC", "date ASC", "date DSC", "random"];

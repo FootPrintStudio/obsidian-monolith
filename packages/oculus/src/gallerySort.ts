@@ -48,3 +48,17 @@ export function applyGallerySort(items: GalleryItem[], sort: GallerySortMode | n
 	items.sort((a, b) => compareDate(a, b, false));
 	return items;
 }
+
+/**
+ * Cap a list to at most `limit` items. `null` / `undefined` means unlimited.
+ * Mutates arrays longer than the cap (truncates in place) and returns the same reference.
+ */
+export function applyGalleryLimit<T>(items: T[], limit: number | null | undefined): T[] {
+	if (limit == null) return items;
+	if (limit <= 0) {
+		items.length = 0;
+		return items;
+	}
+	if (items.length > limit) items.length = limit;
+	return items;
+}

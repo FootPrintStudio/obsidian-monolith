@@ -269,6 +269,22 @@ test("rejects invalid LIMIT and SORT", () => {
 	assert.match(badSort.errors[0]?.message ?? "", /Unknown SORT/);
 });
 
+test("parses LIMIT case-insensitively with MAX/TAKE synonyms and +N", () => {
+	const lower = parseMediaGalleryBlock("limit: 7\nLOCAL: Photos/a.jpg");
+	const max = parseMediaGalleryBlock("MAX: 5\nLOCAL: Photos/a.jpg");
+	const take = parseMediaGalleryBlock("Take: +3\nLOCAL: Photos/a.jpg");
+	assert.deepEqual(lower.errors, []);
+	assert.equal(lower.limit, 7);
+	assert.deepEqual(max.errors, []);
+	assert.equal(max.limit, 5);
+	assert.deepEqual(take.errors, []);
+	assert.equal(take.limit, 3);
+
+	const dup = parseMediaGalleryBlock("LIMIT: 2\nMAX: 4\nLOCAL: Photos/a.jpg");
+	assert.match(dup.errors[0]?.message ?? "", /Duplicate LIMIT/);
+	assert.equal(dup.limit, 2);
+});
+
 test("rejects empty XIEWER and formats XIEWER with LIMIT/SORT", () => {
 	const empty = parseMediaGalleryBlock("XIEWER:");
 	assert.match(empty.errors[0]?.message ?? "", /requires a value or indented entries|CollectionXiewer search query/);
