@@ -17,9 +17,9 @@ function compareDate(a: GalleryItem, b: GalleryItem, ascending: boolean): number
 	return compareName(a, b);
 }
 
-function shuffleInPlace(items: GalleryItem[]): void {
+function shuffleInPlace(items: GalleryItem[], random: () => number): void {
 	for (let i = items.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
+		const j = Math.floor(random() * (i + 1));
 		const tmp = items[i]!;
 		items[i] = items[j]!;
 		items[j] = tmp;
@@ -27,10 +27,14 @@ function shuffleInPlace(items: GalleryItem[]): void {
 }
 
 /** Mutates and returns `items` when a sort mode is set. */
-export function applyGallerySort(items: GalleryItem[], sort: GallerySortMode | null): GalleryItem[] {
+export function applyGallerySort(
+	items: GalleryItem[],
+	sort: GallerySortMode | null,
+	random: () => number = Math.random,
+): GalleryItem[] {
 	if (!sort) return items;
 	if (sort === "random") {
-		shuffleInPlace(items);
+		shuffleInPlace(items, random);
 		return items;
 	}
 	if (sort === "name-asc") {
@@ -60,5 +64,20 @@ export function applyGalleryLimit<T>(items: T[], limit: number | null | undefine
 		return items;
 	}
 	if (items.length > limit) items.length = limit;
+	return items;
+}
+
+/**
+ * Finalize a resolved gallery: SORT the full candidate set, then LIMIT.
+ * Call only after every source has contributed — never limit per-source first.
+ */
+export function finalizeGalleryItems(
+	items: GalleryItem[],
+	sort: GallerySortMode | null,
+	limit: number | null | undefined,
+	random: () => number = Math.random,
+): GalleryItem[] {
+	applyGallerySort(items, sort, random);
+	applyGalleryLimit(items, limit);
 	return items;
 }

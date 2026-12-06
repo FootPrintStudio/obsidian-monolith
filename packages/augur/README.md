@@ -13,7 +13,7 @@ Repository: [FootPrintStudio/obsidian-augur](https://github.com/FootPrintStudio/
 | **Pick vault folder** | Insert a vault-relative folder path (optional trailing `/`) |
 | **Pick vault file** | Insert a vault-relative file path |
 
-As-you-type suggestions fire inside `q=` queries (including Grimoire `AS` styles, Epochs calendar ids in `date("…")`), `oculus` / `v-tabs` fences (including CollectionXiewer operators on `XIEWER:`), `v-card` markers, Lexicon dictionary files, `lexicon-context` YAML, and fantasy `calendar:` frontmatter.
+As-you-type suggestions fire inside `q=` queries (including Grimoire `AS` styles, Epochs calendar ids in `date("…")`), inline `` `oculus {TYPE:source}` ``, `oculus` / `v-tabs` fences (including CollectionXiewer operators on `XIEWER:`), `v-card` markers, Lexicon dictionary files, `lexicon-context` YAML, and fantasy `calendar:` frontmatter.
 
 ## Install (BRAT)
 

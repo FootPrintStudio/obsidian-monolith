@@ -172,6 +172,37 @@ export const OCULUS_VIEWS = ["grid", "thumbnails", "carousel", "masonry-h", "mas
 export const OCULUS_FILTERS = ["all", "images", "video"];
 export const OCULUS_SORTS = ["name ASC", "name DSC", "date ASC", "date DSC", "random"];
 
+/** Inline Reading-view function `` `oculus {TYPE:source}` ``. */
+export const OCULUS_INLINE_FORMS = [
+	{
+		label: "oculus {LOCAL:…}",
+		insert: "oculus {LOCAL:}",
+		detail: "File or folder (trailing / = recursive)",
+	},
+	{
+		label: "oculus {SEARCH:…|…}",
+		insert: "oculus {SEARCH: | }",
+		detail: "Folder | title queries",
+	},
+	{
+		label: "oculus {URL:…}",
+		insert: "oculus {URL:}",
+		detail: "Remote image/video URL",
+	},
+	{
+		label: "oculus {XIEWER:…}",
+		insert: "oculus {XIEWER:}",
+		detail: "CollectionXiewer query",
+	},
+] as const;
+
+export const OCULUS_INLINE_TYPES = [
+	{ label: "LOCAL:", insert: "LOCAL:", detail: "Vault file or folder" },
+	{ label: "SEARCH:", insert: "SEARCH:", detail: "Folder | title queries" },
+	{ label: "URL:", insert: "URL:", detail: "Remote media URL" },
+	{ label: "XIEWER:", insert: "XIEWER:", detail: "CollectionXiewer query" },
+] as const;
+
 /** Static CollectionXiewer searchParser operators (mirrors collectionxiewer/src/shared/searchParser.ts). */
 export const XIEWER_CLAUSES = [
 	{ label: "tag:", insert: "tag:", detail: "Media with tag (descendants included)" },

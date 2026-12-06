@@ -144,7 +144,7 @@ export class GalleryBuilderModal extends Modal {
 		new Setting(layoutSection)
 			.setName("Limit")
 			.setDesc(
-				"Optional. Caps each LOCAL folder / SEARCH / XIEWER source, then the merged gallery. Leave empty for no limit.",
+				"Optional. After Sort, caps the merged gallery to this many items (e.g. LIMIT 1 + random re-rolls). Leave empty for no limit.",
 			)
 			.addText((text) =>
 				text.setPlaceholder("e.g. 24").setValue(this.limit).onChange((value) => {
@@ -155,7 +155,7 @@ export class GalleryBuilderModal extends Modal {
 
 		new Setting(layoutSection)
 			.setName("Sort")
-			.setDesc("Optional. Reorders the whole merged gallery after sources resolve.")
+			.setDesc("Optional. Reorders the full candidate set before Limit (including random).")
 			.addDropdown((dropdown) => {
 				for (const option of SORT_OPTIONS) dropdown.addOption(option.value, option.label);
 				dropdown.setValue(this.sort).onChange((value) => {

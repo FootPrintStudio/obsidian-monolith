@@ -91,11 +91,11 @@ export interface ParsedGalleryBlock {
 	view: GalleryViewType;
 	filter: MediaFilter;
 	/**
-	 * Cap results: each LOCAL folder / SEARCH / XIEWER source before merge,
-	 * then the merged gallery after SORT. null = unlimited.
+	 * Cap the merged gallery after SORT. Applied once to the full candidate set
+	 * (never per-source before merge). null = unlimited.
 	 */
 	limit: number | null;
-	/** Global sort after merge; null = preserve source order. */
+	/** Global sort after merge (before LIMIT); null = preserve source order. */
 	sort: GallerySortMode | null;
 	/** Grid column template; only used when view is `grid`. Values: `auto`, a number, or raw CSS. */
 	gridColumns: string;

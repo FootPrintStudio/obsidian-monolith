@@ -10,7 +10,7 @@ Command palette: **Insert Oculus gallery**.
 
 The builder has three sections:
 
-1. **Layout** — view (`grid`, `thumbnails`, `carousel`, `masonry-h`, `masonry-v`), filter (`all`, `images`, `video`), optional **Limit** (SEARCH/XIEWER), and optional **Sort**. Defaults come from Oculus settings when Oculus is enabled.
+1. **Layout** — view (`grid`, `thumbnails`, `carousel`, `masonry-h`, `masonry-v`), filter (`all`, `images`, `video`), optional **Limit** (after Sort on the full merged set), and optional **Sort**. Defaults come from Oculus settings when Oculus is enabled.
 2. **Media sources** — Local, Search, Xiewer, URL, or YouTube cards. Drag cards to reorder. **Browse vault** or the per-card **Browse** button opens the path browser. Drop a vault file/folder onto the source list to add a Local card.
 3. **Block preview** — live `oculus` body. Copy or **Insert at cursor**.
 
@@ -47,6 +47,7 @@ This replaces Path Picker for Oculus authoring. It does not browse the OS filesy
 | `` `q= …` `` | Grimoire functions, `file.*`, current-note frontmatter keys, `AS` styles (`card`, `tag`, `button`, `cards-code`, `inline`, `list`); live **Epochs calendar ids** as `date("id:")` snippets when Epochs is enabled |
 | `` `q= date("…` `` | Calendar ids / `id:year-month-day` (or `id:year-day`) forms from `epochs.api.listCalendars()` |
 | YAML `calendar:` / `cal:` | Epochs calendar ids (fantasy date frontmatter) |
+| `` `oculus {…}` `` | Inline forms (`LOCAL` / `SEARCH` / `URL` / `XIEWER`); TYPE keys inside braces; vault paths after `LOCAL:` / `SEARCH:`; Xiewer operators after `XIEWER:` |
 | ` ```oculus ` | `VIEW` `FILTER` `LIMIT` `SORT` `LOCAL` `URL` `SEARCH` `XIEWER`, view/filter/sort values, vault media paths |
 | `XIEWER:` (and indented XIEWER lines) | CollectionXiewer search operators: `tag:`, `-tag:`, `kind:image\|motion\|video`, `collection:`, `suggested:`, `principal:`, `folder:`, `name:`, `untagged:`, `AND`/`OR`/`NOT`, `@subject` (no `wiki:` — removed with Xiewer wiki) |
 | `v-tabs` fence | `POSITION` `ALIGN` `TAB` and enums (structural lines only) |
@@ -57,7 +58,7 @@ This replaces Path Picker for Oculus authoring. It does not browse the OS filesy
 
 If a companion plugin is disabled, static vocabulary still completes. Live prefix, frontmatter keys, dictionary folder, and **Epochs calendar ids** fall back to Augur settings / empty (no invented calendar ids when Epochs is unloaded).
 
-Accepting a suggestion places the caret for continued typing: after the insert, inside empty `()` (Grimoire functions), or before the closing `")` on `date("id:")` stubs.
+Accepting a suggestion places the caret for continued typing: after the insert, inside empty `()` (Grimoire functions), before the closing `")` on `date("id:")` stubs, or before `}` / after `SEARCH: ` on Oculus inline forms.
 
 ### Coverage boundaries
 

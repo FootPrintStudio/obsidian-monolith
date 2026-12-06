@@ -59,11 +59,53 @@ assert(parentOculusMediaKey(["XIEWER: a", "VIEW"], 1) === null, "incomplete top-
 assert(parentOculusMediaKey(["VIEW: grid", "\tArt/"], 1) === null, "indented under non-media");
 assert(keyValue("XIEWER: tag:hero kind:image")?.key === "XIEWER", "parse XIEWER key");
 
+/** Mirrors isOculusInlineProbe in src/suggest/context.ts */
+function isOculusInlineProbe(inlineText) {
+	const trimmed = inlineText.trim();
+	if (/^oculus\b/i.test(trimmed)) return true;
+	return /^o(?:c(?:u(?:l(?:us?)?)?)?)?$/i.test(trimmed);
+}
+
+assert(isOculusInlineProbe("o"), "partial o");
+assert(isOculusInlineProbe("ocul"), "partial ocul");
+assert(isOculusInlineProbe("oculus"), "oculus token");
+assert(isOculusInlineProbe("oculus {LOCAL:"), "oculus with brace");
+assert(!isOculusInlineProbe("q= title"), "grimoire not oculus");
+assert(!isOculusInlineProbe("orange"), "unrelated word");
+
+/**
+ * Mirrors detectOculusInlineSuggest stages (simplified line/cursor model).
+ * Returns kind only for assertions.
+ */
+function oculusInlineKind(inlineTextBeforeCursor) {
+	if (!isOculusInlineProbe(inlineTextBeforeCursor)) return null;
+	const braceOpen = inlineTextBeforeCursor.indexOf("{");
+	if (braceOpen === -1) return "oculus-inline";
+	const inside = inlineTextBeforeCursor.slice(braceOpen + 1);
+	const colon = inside.indexOf(":");
+	if (colon === -1) return "oculus-inline-type";
+	const type = inside.slice(0, colon).trim().toUpperCase();
+	if (type === "LOCAL" || type === "SEARCH") return "oculus-path";
+	if (type === "XIEWER") return "oculus-xiewer";
+	return null;
+}
+
+assert(oculusInlineKind("oc") === "oculus-inline", "typing oculus → forms");
+assert(oculusInlineKind("oculus {") === "oculus-inline-type", "open brace → TYPE");
+assert(oculusInlineKind("oculus {LOC") === "oculus-inline-type", "partial TYPE");
+assert(oculusInlineKind("oculus {LOCAL:Pho") === "oculus-path", "LOCAL value → path");
+assert(oculusInlineKind("oculus {SEARCH:Art/ | x") === "oculus-path", "SEARCH value → path");
+assert(oculusInlineKind("oculus {XIEWER:tag:") === "oculus-xiewer", "XIEWER value → clauses");
+assert(oculusInlineKind("oculus {URL:https") === null, "URL has no vocab");
+
 /** Mirrors cursorOffsetAfterInsert in src/suggest/editorSuggest.ts */
 function cursorOffsetAfterInsert(insert) {
 	const emptyParen = insert.indexOf("()");
 	if (emptyParen !== -1) return emptyParen + 1;
 	if (insert.endsWith('")')) return insert.length - 2;
+	const searchInline = /^(oculus\s*\{SEARCH:\s*)\|/i.exec(insert);
+	if (searchInline) return searchInline[1].length;
+	if (/^oculus\s*\{[A-Za-z]+:\}$/i.test(insert)) return insert.length - 1;
 	return insert.length;
 }
 
@@ -72,6 +114,8 @@ assert(cursorOffsetAfterInsert("default()") === 8, "cursor inside default()");
 assert(cursorOffsetAfterInsert('date("aether:")') === 13, "cursor inside date stub before quote close");
 assert(cursorOffsetAfterInsert("AS card") === 7, "cursor at end of AS style");
 assert(cursorOffsetAfterInsert("kind:image") === 10, "cursor at end of kind value");
+assert(cursorOffsetAfterInsert("oculus {LOCAL:}") === "oculus {LOCAL:}".length - 1, "cursor before } on LOCAL form");
+assert(cursorOffsetAfterInsert("oculus {SEARCH: | }") === "oculus {SEARCH: ".length, "cursor after SEARCH: ");
 
 /** Mirrors fenceAt in src/suggest/context.ts (innermost open fence). */
 function fenceAt(lines, cursorLine) {
@@ -124,6 +168,7 @@ function preferInlineOverVtabs(fenceLang, inlineKind) {
 
 assert(preferInlineOverVtabs("v-tabs", "vcard") === "vcard", "v-card inside v-tabs wins");
 assert(preferInlineOverVtabs("v-tabs", "grimoire") === "grimoire", "q= inside v-tabs wins");
+assert(preferInlineOverVtabs("v-tabs", "oculus-inline") === "oculus-inline", "oculus inline inside v-tabs wins");
 assert(preferInlineOverVtabs("oculus", "vcard") === "oculus", "innermost oculus wins over inline");
 assert(preferInlineOverVtabs("v-tabs", null) === "vtabs", "structural v-tabs when no inline");
 

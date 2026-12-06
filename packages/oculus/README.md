@@ -14,7 +14,7 @@ SEARCH: Media/Art/ | Renaissance, Sculpture
 XIEWER: tag:hero kind:image
 ```
 
-Inline (Reading view) — one source, thumbnail + lightbox:
+Inline (Reading view) — one source, normal media sizing + lightbox:
 
 ```markdown
 Cover: `oculus {LOCAL:Photos/cover.png}`
@@ -26,13 +26,13 @@ A folder path ending in `/` is recursive. Without the slash, only that folder is
 ## Features
 
 - **Local media** — files, one-level folders, or recursive scans (`LOCAL: Photos/`)
-- **Inline function** — `` `oculus {LOCAL:path}` `` (also `SEARCH`, `URL`, `XIEWER`); folders re-pick a random image on each note reload
+- **Inline function** — `` `oculus {LOCAL:path}` `` (also `SEARCH`, `URL`, `XIEWER`); folders re-pick a random image on each note reload; renders like ordinary note media
 - **Title search** — folder media whose filenames contain every comma-separated query
 - **CollectionXiewer** — `XIEWER:` queries via authenticated loopback API (app must be running; token from `local-api.json`; auto re-read + retry on 401 after Xiewer restart)
-- **LIMIT / SORT** — cap LOCAL folders / SEARCH / XIEWER (and the merged gallery); reorder the gallery
+- **LIMIT / SORT** — SORT the full merged candidate set, then LIMIT (so `LIMIT: 1` + `SORT: random` re-rolls)
 - **Remote media** — images, direct video URLs, and hosted platforms (YouTube, Vimeo, …)
 - **Views** — `grid`, `thumbnails`, `carousel`, `masonry-h`, `masonry-v`
-- **Lightbox** — gallery tiles, inline thumbs, plus wiki embeds and markdown images in notes
+- **Lightbox** — gallery tiles, inline media, plus wiki embeds and markdown images in notes
 - **Copy media name** — drag a gallery tile, or use **Copy name** in the lightbox, to paste a file name into properties (e.g. Bases covers)
 - **Media Extended** — desktop video / hosted URL playback when that plugin is installed
 - **Authoring** — install **Augur** for the gallery builder, vault path picker, and syntax suggestions
@@ -69,8 +69,8 @@ Enable **Oculus** under Community plugins and reload Obsidian.
 | Caption | `LOCAL: Photos/shot.png \| Optional caption` |
 | Title search | `SEARCH: Photos/ \| portrait, night`; every query must match |
 | CollectionXiewer | `XIEWER: tag:hero kind:image` (app running on loopback API) |
-| Limit | `LIMIT: 24` — caps LOCAL folders / SEARCH / XIEWER, then the merged gallery (`MAX` / `TAKE` aliases) |
-| Sort | `SORT: name ASC` / `date DSC` / `random` — whole gallery |
+| Limit | `LIMIT: 24` — after SORT on the full merged set (`MAX` / `TAKE` aliases) |
+| Sort | `SORT: name ASC` / `date DSC` / `random` — full candidate set, then LIMIT |
 | Multiple sources | `LOCAL:` / `URL:` / `SEARCH:` / `XIEWER:` with indented lines below |
 
 VIEW and FILTER are optional. Defaults come from **Settings**.
