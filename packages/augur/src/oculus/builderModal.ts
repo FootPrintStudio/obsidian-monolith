@@ -143,7 +143,9 @@ export class GalleryBuilderModal extends Modal {
 
 		new Setting(layoutSection)
 			.setName("Limit")
-			.setDesc("Optional. Caps each SEARCH and XIEWER source. Leave empty for no limit.")
+			.setDesc(
+				"Optional. Caps each LOCAL folder / SEARCH / XIEWER source, then the merged gallery. Leave empty for no limit.",
+			)
 			.addText((text) =>
 				text.setPlaceholder("e.g. 24").setValue(this.limit).onChange((value) => {
 					this.limit = value.trim();

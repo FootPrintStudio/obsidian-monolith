@@ -90,7 +90,10 @@ export type MediaEntry = LocalMediaEntry | SearchMediaEntry | UrlMediaEntry | Xi
 export interface ParsedGalleryBlock {
 	view: GalleryViewType;
 	filter: MediaFilter;
-	/** Cap results per SEARCH and XIEWER source; null = unlimited. */
+	/**
+	 * Cap results: each LOCAL folder / SEARCH / XIEWER source before merge,
+	 * then the merged gallery after SORT. null = unlimited.
+	 */
 	limit: number | null;
 	/** Global sort after merge; null = preserve source order. */
 	sort: GallerySortMode | null;
