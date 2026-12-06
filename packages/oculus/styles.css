@@ -2,6 +2,53 @@
 	margin: 1rem 0;
 }
 
+/* Inline `oculus {TYPE:source}` — thumbnail-sized tile in Reading view */
+.mg-inline {
+	display: inline-block;
+	vertical-align: middle;
+	max-width: 100%;
+	line-height: 0;
+}
+
+.mg-inline-host {
+	display: inline-block;
+	width: 96px;
+	max-width: 100%;
+	vertical-align: middle;
+}
+
+.mg-inline-host .mg-tile {
+	width: 100%;
+	margin: 0;
+}
+
+.mg-inline-host .mg-tile-media {
+	width: 100%;
+	aspect-ratio: 1;
+	height: auto;
+}
+
+.mg-inline-host .mg-tile-media img,
+.mg-inline-host .mg-tile-media video {
+	object-fit: cover;
+}
+
+.mg-inline-host .mg-tile-caption {
+	display: none;
+}
+
+.mg-inline-error,
+.mg-inline > .mg-gallery-error,
+.mg-inline > .mg-gallery-warnings {
+	display: inline-block;
+	vertical-align: middle;
+	line-height: 1.3;
+	max-width: min(24rem, 100%);
+	margin: 0.15rem 0;
+	padding: 0.35rem 0.55rem;
+	font-size: 0.85rem;
+}
+
 .mg-gallery-host {
 	width: 100%;
 }
