@@ -1,5 +1,5 @@
 import { App, Platform, TFile, TFolder } from "obsidian";
-import { applyGalleryLimit, applyGallerySort } from "./gallerySort";
+import { finalizeGalleryItems } from "./gallerySort";
 import { isMediaExtendedAvailable } from "./mediaExtended";
 import { mediaTitleMatchesQueries } from "./searchQuery";
 import type {
@@ -218,10 +218,11 @@ export async function resolveGalleryItems(
 		}
 
 		if (entry.kind === "xiewer") {
+			// Fetch the full candidate pool (API default cap); LIMIT applies after SORT.
 			const result = await fetchXiewerSearch(
 				settings.collectionXiewerBaseUrl,
 				entry.query,
-				block.limit,
+				null,
 				settings.remoteLoadTimeoutMs,
 			);
 			if (result.error) {
@@ -231,7 +232,6 @@ export async function resolveGalleryItems(
 			const session = result.session;
 			let matched = 0;
 			for (const hit of result.items) {
-				if (block.limit != null && matched >= block.limit) break;
 				if (!xiewerKindAllows(hit.kind, block.filter)) continue;
 				if (!hit.url) continue;
 				matched += 1;
@@ -274,10 +274,7 @@ export async function resolveGalleryItems(
 				continue;
 			}
 
-			const files = applyGalleryLimit(
-				scanFolder(app, folder.path, entry.recursive, block.filter, entry.queries),
-				block.limit,
-			);
+			const files = scanFolder(app, folder.path, entry.recursive, block.filter, entry.queries);
 			if (files.length === 0) {
 				warnings.push({
 					line: entry.line,
@@ -312,10 +309,7 @@ export async function resolveGalleryItems(
 				});
 				continue;
 			}
-			const files = applyGalleryLimit(
-				scanFolder(app, folderPath, entry.recursive, block.filter),
-				block.limit,
-			);
+			const files = scanFolder(app, folderPath, entry.recursive, block.filter);
 			if (files.length === 0) {
 				warnings.push({
 					line: entry.line,
@@ -331,7 +325,7 @@ export async function resolveGalleryItems(
 		warnings.push({ line: entry.line, message: `Path not found: ${entry.path}` });
 	}
 
-	applyGallerySort(items, block.sort);
-	applyGalleryLimit(items, block.limit);
+	// SORT the full merged candidate set, then LIMIT (never limit-per-source first).
+	finalizeGalleryItems(items, block.sort, block.limit);
 	return { items, warnings };
 }

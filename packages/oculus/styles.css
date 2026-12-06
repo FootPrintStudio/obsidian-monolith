@@ -2,38 +2,57 @@
 	margin: 1rem 0;
 }
 
-/* Inline `oculus {TYPE:source}` — thumbnail-sized tile in Reading view */
+/* Inline `oculus {TYPE:source}` — ordinary note media sizing (not gallery thumb tiles) */
 .mg-inline {
 	display: inline-block;
 	vertical-align: middle;
 	max-width: 100%;
-	line-height: 0;
 }
 
 .mg-inline-host {
 	display: inline-block;
-	width: 96px;
 	max-width: 100%;
 	vertical-align: middle;
 }
 
-.mg-inline-host .mg-tile {
-	width: 100%;
+.mg-inline-host .mg-inline-media.mg-tile {
+	display: inline-block;
+	max-width: 100%;
+	width: auto;
 	margin: 0;
+	border-radius: 0;
+	border: none;
+	background: transparent;
+	overflow: visible;
+	box-shadow: none;
+	transform: none;
 }
 
-.mg-inline-host .mg-tile-media {
-	width: 100%;
-	aspect-ratio: 1;
+.mg-inline-host .mg-inline-media.mg-tile:hover {
+	transform: none;
+	box-shadow: none;
+}
+
+.mg-inline-host .mg-inline-media .mg-tile-media {
+	width: auto;
+	max-width: 100%;
 	height: auto;
+	aspect-ratio: auto;
+	background: transparent;
+	overflow: visible;
 }
 
-.mg-inline-host .mg-tile-media img,
-.mg-inline-host .mg-tile-media video {
-	object-fit: cover;
+.mg-inline-host .mg-inline-media .mg-tile-media img,
+.mg-inline-host .mg-inline-media .mg-tile-media video {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: min(70vh, 100%);
+	object-fit: contain;
 }
 
-.mg-inline-host .mg-tile-caption {
+.mg-inline-host .mg-inline-media .mg-tile-caption {
 	display: none;
 }
 

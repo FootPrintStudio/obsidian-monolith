@@ -1,8 +1,8 @@
 # Oculus — Guide
 
-Complete reference for **Oculus** gallery blocks and the inline function as implemented in v2.2.0.
+Complete reference for **Oculus** gallery blocks and the inline function as implemented in v2.2.1.
 
-Use an **`oculus`** fenced code block for galleries. Use inline code `` `oculus {TYPE:source}` `` for a single thumb. Open notes in **Reading view** to see results. Install **Augur** for the gallery builder, vault path picker, and as-you-type suggestions.
+Use an **`oculus`** fenced code block for galleries. Use inline code `` `oculus {TYPE:source}` `` for a single image that sizes like ordinary note media. Open notes in **Reading view** to see results. Install **Augur** for the gallery builder, vault path picker, and as-you-type suggestions.
 
 ```oculus
 VIEW: grid | repeat(auto-fill, minmax(160px, 1fr))
@@ -30,7 +30,7 @@ Reading view only. Place **`oculus {TYPE:source}`** in inline code (one source):
 
 | Form | Result |
 |------|--------|
-| `` `oculus {LOCAL:Photos/cover.png}` `` | That image (thumbnail; click opens lightbox) |
+| `` `oculus {LOCAL:Photos/cover.png}` `` | That image (click opens lightbox) |
 | `` `oculus {LOCAL:Photos}` `` | Random image from that folder (non-recursive) on each note reload |
 | `` `oculus {LOCAL:Photos/}` `` | Random image from that folder **recursively** on each note reload |
 | `` `oculus {SEARCH:Media/Art/ \| portrait}` `` | Random match from the SEARCH pool |
@@ -42,9 +42,9 @@ Rules:
 - Same source kinds and path semantics as the codeblock (`LOCAL` trailing `/`, `SEARCH` queries after `|`, `URL` http(s), opaque `XIEWER` query).
 - Exactly one `TYPE:source` inside the braces — no VIEW / FILTER / LIMIT / SORT.
 - Inline resolves with **images** filter so folder / SEARCH / XIEWER pools pick still images.
-- Renders like a gallery thumbnail (square cover). Click opens the Oculus lightbox for that item.
-- Drag the thumb to copy the media name (same as gallery tiles).
-- Parse / resolve problems show a compact inline error or warning instead of the thumb.
+- Renders like normal Obsidian note media (natural aspect, constrained by available width — not a gallery thumbnail tile). Click opens the Oculus lightbox for that item.
+- Drag the image to copy the media name (same as gallery tiles).
+- Parse / resolve problems show a compact inline error or warning instead of the media.
 
 ---
 
@@ -54,8 +54,8 @@ Rules:
 |------|------|
 | Fence | `oculus` |
 | VIEW / FILTER | Optional; one value each. Defaults come from Settings |
-| LIMIT | Optional; caps LOCAL folders / SEARCH / XIEWER, then the merged gallery |
-| SORT | Optional; reorders the whole merged gallery |
+| LIMIT | Optional; caps the merged gallery **after** SORT |
+| SORT | Optional; reorders the full candidate set **before** LIMIT |
 | Captions | Pipe delimiter: `path \| caption` |
 | Comments | Lines starting with `#` are ignored |
 | List prefix | Optional leading `- ` on any line |
@@ -120,7 +120,7 @@ SEARCH:
 
 FILTER applies before title matching, so a SEARCH source only includes the selected media kinds.
 
-When **LIMIT** is set, each SEARCH source is capped after matching (before merge with other sources). The merged gallery is capped again after SORT.
+When **LIMIT** is set, SEARCH still resolves its full match set; LIMIT applies only after the merged gallery is SORTed.
 
 ---
 
@@ -143,7 +143,7 @@ XIEWER:
 - **One Xiewer process:** The token file is global (`~/.config/CollectionXiewer/local-api.json`). Multiple Obsidian vaults may share one running CollectionXiewer. A second Xiewer instance / alternate bind is unsupported unless you point **CollectionXiewer API URL** at that bind and that process owns the matching token file.
 - Search results use loopback `url` values (`/file/:id`); absolute filesystem paths are not used.
 - FILTER applies by media kind (`motion` counts as image).
-- LIMIT caps each XIEWER source’s results (and the merged gallery after SORT).
+- LIMIT applies after SORT on the merged gallery (XIEWER fetches up to the API pool cap, then SORT + LIMIT).
 - Override the API base URL in **Settings → CollectionXiewer API URL** (settings override wins over `host`/`port` in the token file).
 
 ---
@@ -156,18 +156,18 @@ Optional. Positive integer. At most one per block.
 LIMIT: 24
 ```
 
-Caps expandable sources and the final gallery:
+Caps the **final** gallery after SORT:
 
-- Each **LOCAL** folder scan, **SEARCH** source, and **XIEWER** source is capped independently before merge.
-- After **SORT**, the merged gallery is truncated to at most LIMIT items (so the block never shows more than LIMIT).
-- Explicit single-file `LOCAL:` and `URL:` rows count toward the merged cap; they are not truncated on their own before merge.
+- Every source contributes its full candidate set first (LOCAL folder scans, SEARCH matches, XIEWER hits up to the API pool cap, plus URL / single-file rows).
+- **SORT** reorders that full merged set (including `random`).
+- **LIMIT** then truncates to at most N items — so `LIMIT: 1` + `SORT: random` picks a different image from the whole pool on each reload.
 - Synonyms: `MAX:` and `TAKE:` are accepted as aliases of `LIMIT:`. Keys are case-insensitive.
 
 ---
 
 ## SORT
 
-Optional. At most one per block. Applied to the **whole merged gallery** after all sources resolve.
+Optional. At most one per block. Applied to the **whole merged candidate set** after all sources resolve, **before** LIMIT.
 
 | Value | Effect |
 |-------|--------|
@@ -273,13 +273,13 @@ FILTER applies to LOCAL folder scans, SEARCH sources, URL entries, and XIEWER re
 
 ## Lightbox
 
-### Gallery tiles and inline thumbs
+### Gallery tiles and inline media
 
-Click a tile (or an inline `` `oculus {…}` `` thumb) to open the lightbox (prev/next, arrow keys, Escape, image zoom). Use **Copy name** in the toolbar to put the media file name on the clipboard (handy for Bases cover properties). Hosted videos always open in Media Extended when available. Local and direct URL videos follow **Use Media Extended for videos**.
+Click a tile (or inline `` `oculus {…}` `` media) to open the lightbox (prev/next, arrow keys, Escape, image zoom). Use **Copy name** in the toolbar to put the media file name on the clipboard (handy for Bases cover properties). Hosted videos always open in Media Extended when available. Local and direct URL videos follow **Use Media Extended for videos**.
 
 Images open at a contain-fit size (lighter decode). Zoom past ~1× swaps the layout to the native pixel size so detail stays sharp while pan/zoom remain continuous; **Reset** returns to fit.
 
-Drag any gallery tile or inline thumb onto a property field or editor to paste the media item's name (including extension when present). Click still opens the lightbox; a drag does not.
+Drag any gallery tile or inline media onto a property field or editor to paste the media item's name (including extension when present). Click still opens the lightbox; a drag does not.
 
 ### Note images
 
@@ -289,7 +289,7 @@ With **Lightbox note images** on (default), clicks on ordinary note images use t
 - Markdown images: `![](photo.png)` / `![alt](https://…)`
 - Prev/next walks other images in the same note view
 - Ctrl/Cmd, Alt, or Shift+click keeps Obsidian’s default viewer
-- Images inside an `oculus` gallery or inline thumb still use gallery tiles
+- Images inside an `oculus` gallery still use gallery tiles; inline `` `oculus {…}` `` uses ordinary media sizing
 
 ---
 
@@ -333,4 +333,4 @@ Hosted platform URLs (YouTube, Vimeo, Bilibili, Coursera) always require Media E
 
 - Parse problems (duplicate VIEW, retired `OPTIONS:` / `MEDIA:` headers, bad URL scheme) show a red panel on the block.
 - Missing folders, empty scans, and blocked remote URLs show yellow warnings; the gallery still renders whatever resolved.
-- Open galleries and inline thumbs refresh about 750 ms after vault create/delete/rename/modify of image or video files. Folder / SEARCH / XIEWER inlines re-roll their random pick on that refresh and on note reload.
+- Open galleries and inline media refresh about 750 ms after vault create/delete/rename/modify of image or video files. Folder / SEARCH / XIEWER inlines re-roll their random pick on that refresh and on note reload.

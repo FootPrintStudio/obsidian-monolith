@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { applyGalleryLimit, applyGallerySort } = await import("../.test-build/gallerySort.mjs");
+const { applyGalleryLimit, applyGallerySort, finalizeGalleryItems } = await import(
+	"../.test-build/gallerySort.mjs"
+);
+
+function item(id, name, mtime = 0) {
+	return { id, name, mtime, mediaKind: "image", source: "local", src: "" };
+}
 
 test("sorts by name and date", () => {
-	const items = [
-		{ id: "b", name: "bravo.png", mtime: 200, mediaKind: "image", source: "local", src: "" },
-		{ id: "a", name: "alpha.png", mtime: 100, mediaKind: "image", source: "local", src: "" },
-		{ id: "c", name: "charlie.png", mtime: 300, mediaKind: "image", source: "local", src: "" },
-	];
+	const items = [item("b", "bravo.png", 200), item("a", "alpha.png", 100), item("c", "charlie.png", 300)];
 
 	applyGallerySort(items, "name-asc");
 	assert.deepEqual(
@@ -24,23 +26,14 @@ test("sorts by name and date", () => {
 });
 
 test("random sort preserves length", () => {
-	const items = [
-		{ id: "1", name: "a", mediaKind: "image", source: "local", src: "" },
-		{ id: "2", name: "b", mediaKind: "image", source: "local", src: "" },
-		{ id: "3", name: "c", mediaKind: "image", source: "local", src: "" },
-	];
+	const items = [item("1", "a"), item("2", "b"), item("3", "c")];
 	applyGallerySort(items, "random");
 	assert.equal(items.length, 3);
 	assert.equal(new Set(items.map((i) => i.id)).size, 3);
 });
 
 test("applyGalleryLimit truncates in place and ignores null", () => {
-	const items = [
-		{ id: "1", name: "a" },
-		{ id: "2", name: "b" },
-		{ id: "3", name: "c" },
-		{ id: "4", name: "d" },
-	];
+	const items = [item("1", "a"), item("2", "b"), item("3", "c"), item("4", "d")];
 	assert.equal(applyGalleryLimit(items, null).length, 4);
 	assert.equal(applyGalleryLimit(items, undefined).length, 4);
 	applyGalleryLimit(items, 2);
@@ -52,17 +45,62 @@ test("applyGalleryLimit truncates in place and ignores null", () => {
 	assert.equal(items.length, 2);
 });
 
-test("LIMIT then SORT then LIMIT keeps the display cap", () => {
+test("SORT then LIMIT keeps the display cap on the sorted set", () => {
 	const items = [
-		{ id: "b", name: "bravo.png", mtime: 200, mediaKind: "image", source: "local", src: "" },
-		{ id: "a", name: "alpha.png", mtime: 100, mediaKind: "image", source: "local", src: "" },
-		{ id: "c", name: "charlie.png", mtime: 300, mediaKind: "image", source: "local", src: "" },
-		{ id: "d", name: "delta.png", mtime: 400, mediaKind: "image", source: "local", src: "" },
+		item("b", "bravo.png", 200),
+		item("a", "alpha.png", 100),
+		item("c", "charlie.png", 300),
+		item("d", "delta.png", 400),
 	];
-	applyGallerySort(items, "name-asc");
-	applyGalleryLimit(items, 2);
+	finalizeGalleryItems(items, "name-asc", 2);
 	assert.deepEqual(
 		items.map((i) => i.name),
 		["alpha.png", "bravo.png"],
+	);
+});
+
+test("LIMIT 1 + SORT random samples from the full candidate set", () => {
+	// Path-sorted folder scan (scanFolder order) — limiting first always kept "a.png".
+	const scanned = [
+		item("a", "a.png", 1),
+		item("b", "b.png", 2),
+		item("c", "c.png", 3),
+		item("d", "d.png", 4),
+		item("e", "e.png", 5),
+	];
+
+	let rngCalls = 0;
+	const rng = () => {
+		rngCalls += 1;
+		return 0;
+	};
+
+	const limitedFirst = scanned.map((i) => ({ ...i }));
+	applyGalleryLimit(limitedFirst, 1);
+	applyGallerySort(limitedFirst, "random", rng);
+	assert.equal(limitedFirst.length, 1);
+	assert.equal(limitedFirst[0].name, "a.png", "old order: limit-first freezes path ASC #1");
+	assert.equal(rngCalls, 0, "shuffle of one item never draws random");
+
+	// Fix: SORT full set then LIMIT — Fisher–Yates walks n-1 steps on the pool.
+	rngCalls = 0;
+	const fixed = scanned.map((i) => ({ ...i }));
+	finalizeGalleryItems(fixed, "random", 1, rng);
+	assert.equal(rngCalls, 4, "sort-then-limit shuffles the full 5-item candidate set");
+	assert.equal(fixed.length, 1);
+	// random()===0 → swaps i with 0 each step → [b,c,d,e,a]; LIMIT 1 keeps b.
+	assert.equal(fixed[0].name, "b.png", "LIMIT 1 can yield a non-first path item after random");
+});
+
+test("SORT date then LIMIT truncates after reorder", () => {
+	const items = [
+		item("old", "old.png", 10),
+		item("new", "new.png", 90),
+		item("mid", "mid.png", 50),
+	];
+	finalizeGalleryItems(items, "date-dsc", 1);
+	assert.deepEqual(
+		items.map((i) => i.name),
+		["new.png"],
 	);
 });

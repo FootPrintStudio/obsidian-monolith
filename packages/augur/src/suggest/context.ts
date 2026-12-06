@@ -9,6 +9,8 @@ export type SuggestKind =
 	| "oculus-sort"
 	| "oculus-path"
 	| "oculus-xiewer"
+	| "oculus-inline"
+	| "oculus-inline-type"
 	| "vtabs-key"
 	| "vtabs-position"
 	| "vtabs-align"
@@ -149,6 +151,77 @@ export function inGrimoireDateString(inlineTextBeforeCursor: string): boolean {
 	return /date\s*\(\s*"[^"]*$/i.test(inlineTextBeforeCursor);
 }
 
+/** True when inline code is (or is becoming) an Oculus inline function. */
+export function isOculusInlineProbe(inlineText: string): boolean {
+	const trimmed = inlineText.trim();
+	if (/^oculus\b/i.test(trimmed)) return true;
+	// Partial token while typing `oculus` inside backticks.
+	return /^o(?:c(?:u(?:l(?:us?)?)?)?)?$/i.test(trimmed);
+}
+
+/**
+ * As-you-type trigger inside `` `oculus {TYPE:source}` ``.
+ * Stages: full forms → TYPE keys → LOCAL/SEARCH paths or XIEWER clauses.
+ */
+export function detectOculusInlineSuggest(
+	line: string,
+	cursor: EditorPosition,
+	inline: { startCh: number; endCh: number; text: string },
+): SuggestTrigger | null {
+	if (!isOculusInlineProbe(inline.text)) return null;
+
+	const beforeCursor = line.slice(inline.startCh, cursor.ch);
+	const braceOpen = beforeCursor.indexOf("{");
+	if (braceOpen === -1) {
+		return {
+			kind: "oculus-inline",
+			start: { line: cursor.line, ch: inline.startCh },
+			end: cursor,
+			query: beforeCursor,
+		};
+	}
+
+	const insideStartCh = inline.startCh + braceOpen + 1;
+	const inside = beforeCursor.slice(braceOpen + 1);
+	const colon = inside.indexOf(":");
+	if (colon === -1) {
+		const leading = /^\s*/.exec(inside)?.[0].length ?? 0;
+		return {
+			kind: "oculus-inline-type",
+			start: { line: cursor.line, ch: insideStartCh + leading },
+			end: cursor,
+			query: inside.slice(leading),
+		};
+	}
+
+	const type = inside.slice(0, colon).trim().toUpperCase();
+	let valueStart = insideStartCh + colon + 1;
+	while (valueStart < cursor.ch && /\s/.test(line[valueStart] ?? "")) valueStart += 1;
+
+	if (type === "LOCAL" || type === "SEARCH") {
+		const q = queryFrom(line, cursor.ch);
+		const startCh = Math.max(valueStart, q.startCh);
+		return {
+			kind: "oculus-path",
+			start: { line: cursor.line, ch: startCh },
+			end: cursor,
+			query: line.slice(startCh, cursor.ch),
+		};
+	}
+	if (type === "XIEWER") {
+		const q = queryFrom(line, cursor.ch);
+		const startCh = Math.max(valueStart, q.startCh);
+		return {
+			kind: "oculus-xiewer",
+			start: { line: cursor.line, ch: startCh },
+			end: cursor,
+			query: line.slice(startCh, cursor.ch),
+		};
+	}
+	// URL: no vocabulary beyond the form itself.
+	return null;
+}
+
 function detectInlineSuggest(
 	editor: Editor,
 	cursor: EditorPosition,
@@ -188,6 +261,8 @@ function detectInlineSuggest(
 		const q = queryFrom(line, cursor.ch);
 		return { kind: "vcard", start: { line: cursor.line, ch: q.startCh }, end: cursor, query: q.query };
 	}
+	const oculusInline = detectOculusInlineSuggest(line, cursor, inline);
+	if (oculusInline) return oculusInline;
 	return null;
 }
 

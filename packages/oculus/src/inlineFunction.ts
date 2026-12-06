@@ -53,17 +53,19 @@ export class InlineOculusFunction extends MarkdownRenderChild {
 			return;
 		}
 
-		const host = el.createSpan({ cls: "mg-inline-host mg-view-thumbnails" });
-		createMediaTile(
+		// Render like ordinary note media (natural aspect, space-constrained) — not a gallery thumb tile.
+		const host = el.createSpan({ cls: "mg-inline-host" });
+		const tile = createMediaTile(
 			host,
 			item,
-			this.plugin.settings,
+			{ ...this.plugin.settings, showCaptions: false },
 			() => {
 				void openGalleryItem(this.plugin.app, [item], 0, this.plugin.settings);
 			},
 			0,
 			this,
 		);
+		tile.addClass("mg-inline-media");
 	}
 }
 

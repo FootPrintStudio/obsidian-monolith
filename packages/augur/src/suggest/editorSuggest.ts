@@ -10,6 +10,8 @@ import {
 	LEXICON_FLAGS,
 	LEXICON_TEMPLATES,
 	OCULUS_FILTERS,
+	OCULUS_INLINE_FORMS,
+	OCULUS_INLINE_TYPES,
 	OCULUS_KEYS,
 	OCULUS_SORTS,
 	OCULUS_VIEWS,
@@ -35,12 +37,17 @@ function matches(query: string, label: string): boolean {
 
 /**
  * Cursor offset from the start of an inserted suggestion for continued typing.
- * Empty `()` → inside parens; `date("id:")` → before closing `")`; else end.
+ * Empty `()` → inside parens; `date("id:")` → before closing `")`;
+ * `oculus {TYPE:}` → before `}`; `oculus {SEARCH: | }` → after `SEARCH: `;
+ * else end.
  */
 export function cursorOffsetAfterInsert(insert: string): number {
 	const emptyParen = insert.indexOf("()");
 	if (emptyParen !== -1) return emptyParen + 1;
 	if (insert.endsWith('")')) return insert.length - 2;
+	const searchInline = /^(oculus\s*\{SEARCH:\s*)\|/i.exec(insert);
+	if (searchInline) return searchInline[1]!.length;
+	if (/^oculus\s*\{[A-Za-z]+:\}$/i.test(insert)) return insert.length - 1;
 	return insert.length;
 }
 
@@ -95,6 +102,10 @@ export class AugurEditorSuggest extends EditorSuggest<AugurSuggestion> {
 			for (const filter of OCULUS_FILTERS) push(filter);
 		} else if (kind === "oculus-sort") {
 			for (const sort of OCULUS_SORTS) push(sort);
+		} else if (kind === "oculus-inline") {
+			for (const form of OCULUS_INLINE_FORMS) push(form.label, form.insert, form.detail);
+		} else if (kind === "oculus-inline-type") {
+			for (const type of OCULUS_INLINE_TYPES) push(type.label, type.insert, type.detail);
 		} else if (kind === "oculus-path") {
 			items.push(...this.vaultPathSuggestions(query, true));
 		} else if (kind === "oculus-xiewer") {
